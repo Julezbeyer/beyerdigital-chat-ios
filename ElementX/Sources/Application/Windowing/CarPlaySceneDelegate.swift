@@ -7,6 +7,7 @@
 
 import CarPlay
 import Combine
+import Intents
 
 /// Shows the active account's rooms on CarPlay. Selecting one hands the conversation over to Siri.
 final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
@@ -19,6 +20,8 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     func templateApplicationScene(_ templateApplicationScene: CPTemplateApplicationScene, didConnect interfaceController: CPInterfaceController) {
         MXLog.info("CarPlay connected")
         interfaceController.setRootTemplate(listTemplate, animated: false, completion: nil)
+        // Siri needs permission to send the replies dictated after picking a room.
+        INPreferences.requestSiriAuthorization { status in MXLog.info("Siri authorization status: \(status.rawValue)") }
         
         // The sessions are ordered most recently active first, so the first one is on screen.
         roomListCancellable = Self.userSessionManager?.sessionsPublisher

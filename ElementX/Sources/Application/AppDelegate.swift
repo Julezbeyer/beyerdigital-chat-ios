@@ -7,6 +7,7 @@
 //
 
 import Combine
+import Intents
 import SwiftUI
 
 enum AppDelegateCallback {
@@ -17,6 +18,7 @@ enum AppDelegateCallback {
 final class AppDelegate: NSObject, UIApplicationDelegate {
     let callbacks = PassthroughSubject<AppDelegateCallback, Never>()
     var orientationLock = UIInterfaceOrientationMask.all
+    var sendMessageIntentHandler: SendMessageIntentHandler?
     
     func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
         // CarPlay won't connect unless its scene is declared in the Info.plist.
@@ -28,6 +30,10 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         let configuration = UISceneConfiguration(name: nil, sessionRole: connectingSceneSession.role)
         configuration.delegateClass = SceneDelegate.self
         return configuration
+    }
+    
+    func application(_ application: UIApplication, handlerFor intent: INIntent) -> Any? {
+        intent is INSendMessageIntent ? sendMessageIntentHandler : nil
     }
     
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {

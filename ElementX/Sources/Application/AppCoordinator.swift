@@ -148,6 +148,7 @@ class AppCoordinator: AppCoordinatorProtocol, NotificationManagerDelegate, Secur
         CarPlaySceneDelegate.userSessionManager = userSessionManager
         
         let appLockService = AppLockService(keychainController: keychainController, appSettings: appSettings)
+        appDelegate.sendMessageIntentHandler = SendMessageIntentHandler(userSessionManager: userSessionManager, appLockService: appLockService)
         let appLockNavigationCoordinator = NavigationRootCoordinator()
         appLockFlowCoordinator = AppLockFlowCoordinator(appLockService: appLockService,
                                                         navigationCoordinator: appLockNavigationCoordinator,
