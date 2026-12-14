@@ -1,0 +1,57 @@
+//
+// Copyright 2026 Element Creations Ltd.
+//
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial.
+// Please see LICENSE files in the repository root for full details.
+//
+
+import CarPlay
+import Combine
+
+/// Shows the active account's rooms on CarPlay. Selecting one hands the conversation over to Siri.
+final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
+    /// Set by the `AppCoordinator`, the same way the `SceneDelegate` is given its window manager.
+    weak static var userSessionManager: UserSessionManagerProtocol?
+    
+    private let listTemplate = CPListTemplate(title: InfoPlistReader.main.bundleDisplayName, sections: [])
+    private var roomListCancellable: AnyCancellable?
+    
+    func templateApplicationScene(_ templateApplicationScene: CPTemplateApplicationScene, didConnect interfaceController: CPInterfaceController) {
+        MXLog.info("CarPlay connected")
+        interfaceController.setRootTemplate(listTemplate, animated: false, completion: nil)
+        
+        // The sessions are ordered most recently active first, so the first one is on screen.
+        roomListCancellable = Self.userSessionManager?.sessionsPublisher
+            .map { sessions in
+                sessions.first?.clientProxy.staticRoomSummaryProvider.roomListPublisher.eraseToAnyPublisher() ?? Just([]).eraseToAnyPublisher()
+            }
+            .switchToLatest()
+            .throttle(for: .seconds(1), scheduler: DispatchQueue.main, latest: true)
+            .sink { [weak self] rooms in
+                self?.updateRooms(rooms)
+            }
+    }
+    
+    func templateApplicationScene(_ templateApplicationScene: CPTemplateApplicationScene, didDisconnectInterfaceController interfaceController: CPInterfaceController) {
+        MXLog.info("CarPlay disconnected")
+        roomListCancellable = nil
+    }
+    
+    // MARK: - Private
+    
+    private func updateRooms(_ rooms: [RoomSummary]) {
+        let items = rooms
+            .filter { $0.isJoined && !$0.isSpace }
+            .prefix(CPListTemplate.maximumItemCount)
+            .map { room in
+                CPMessageListItem(conversationIdentifier: room.id,
+                                  text: room.name,
+                                  leadingConfiguration: .init(leadingItem: .none, leadingImage: nil, unread: room.hasUnreadMessages),
+                                  trailingConfiguration: nil,
+                                  detailText: nil,
+                                  trailingText: nil)
+            }
+        
+        listTemplate.updateSections([CPListSection(items: Array(items))])
+    }
+}
