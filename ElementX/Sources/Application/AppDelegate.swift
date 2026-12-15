@@ -18,7 +18,7 @@ enum AppDelegateCallback {
 final class AppDelegate: NSObject, UIApplicationDelegate {
     let callbacks = PassthroughSubject<AppDelegateCallback, Never>()
     var orientationLock = UIInterfaceOrientationMask.all
-    var sendMessageIntentHandler: SendMessageIntentHandler?
+    var messagingIntentHandler: MessagingIntentHandler?
     
     func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
         // CarPlay won't connect unless its scene is declared in the Info.plist.
@@ -33,7 +33,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     }
     
     func application(_ application: UIApplication, handlerFor intent: INIntent) -> Any? {
-        intent is INSendMessageIntent ? sendMessageIntentHandler : nil
+        intent is INSendMessageIntent || intent is INSearchForMessagesIntent || intent is INSetMessageAttributeIntent ? messagingIntentHandler : nil
     }
     
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {

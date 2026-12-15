@@ -110,7 +110,6 @@ nonisolated struct RoomEventStringBuilder {
                                shouldPrefixSenderName: false)
     }
     
-    // periphery:ignore - might be useful to have
     static func threadListEventStringBuilder(userID: String, permalinkBuilder: PermalinkBuilder) -> Self {
         RoomEventStringBuilder(stateEventStringBuilder: .init(userID: userID),
                                messageEventStringBuilder: .init(attributedStringBuilder: AttributedStringBuilder(cacheKey: "threadList",
