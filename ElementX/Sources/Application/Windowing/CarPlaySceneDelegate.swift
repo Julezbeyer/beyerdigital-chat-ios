@@ -54,26 +54,50 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
             .filter { $0.isJoined && !$0.isSpace }
             .prefix(CPListTemplate.maximumItemCount)
         
-        let chatItems = rooms.map { room in
-            CPMessageListItem(conversationIdentifier: room.id,
-                              text: room.name,
-                              leadingConfiguration: .init(leadingItem: .none, leadingImage: nil, unread: room.hasUnreadMessages),
-                              trailingConfiguration: nil,
-                              detailText: nil,
-                              trailingText: nil)
-        }
-        
-        let callItems = rooms.map { room in
-            let item = CPListItem(text: room.name, detailText: nil)
-            item.handler = { _, completion in
+        let items = rooms.map { room in
+            let chatItem = CPMessageListItem(conversationIdentifier: room.id,
+                                             text: room.name,
+                                             leadingConfiguration: .init(leadingItem: .none, leadingImage: nil, unread: room.hasUnreadMessages),
+                                             trailingConfiguration: nil,
+                                             detailText: nil,
+                                             trailingText: nil)
+            
+            let callItem = CPListItem(text: room.name, detailText: nil)
+            callItem.handler = { _, completion in
                 // Goes through CallKit, which puts the call on CarPlay's own call screen.
                 Self.appCoordinator?.handleAppRoute(.call(roomID: room.id, isVoiceCall: true, answeredFromCallKit: false), windowType: nil)
                 completion()
             }
-            return item
+            
+            loadAvatar(for: room) { image in
+                chatItem.leadingConfiguration = .init(leadingItem: .none, leadingImage: image, unread: room.hasUnreadMessages)
+                callItem.setImage(image)
+            }
+            
+            return (chatItem, callItem)
         }
         
-        chatsTemplate.updateSections([CPListSection(items: Array(chatItems))])
-        callsTemplate.updateSections([CPListSection(items: Array(callItems))])
+        chatsTemplate.updateSections([CPListSection(items: items.map(\.0))])
+        callsTemplate.updateSections([CPListSection(items: items.map(\.1))])
+    }
+    
+    /// Hands over the room's avatar, straight away when cached. DMs without one use the other person's.
+    private func loadAvatar(for room: RoomSummary, completion: @escaping (UIImage) -> Void) {
+        guard let mediaProvider = Self.userSessionManager?.activeSession?.mediaProvider,
+              let avatarURL = room.avatarURL ?? (room.isDirect ? room.heroes.first?.avatarURL : nil),
+              let source = try? MediaSourceProxy(url: avatarURL, mimeType: nil) else {
+            return
+        }
+        
+        let size = CPMaximumMessageItemImageSize
+        if let image = mediaProvider.imageFromSource(source, size: size) {
+            completion(image)
+            return
+        }
+        
+        Task {
+            guard let image = try? await mediaProvider.loadImageRetryingOnReconnection(source, size: size).value else { return }
+            completion(image)
+        }
     }
 }
