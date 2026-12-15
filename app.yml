@@ -1,10 +1,10 @@
 settings:
-  APP_DISPLAY_NAME: Element X
-  PRODUCTION_APP_NAME: Element
-  APP_GROUP_IDENTIFIER: group.io.element
-  BASE_BUNDLE_IDENTIFIER: io.element.elementx
+  APP_DISPLAY_NAME: beyerdigital Chat
+  PRODUCTION_APP_NAME: beyerdigital Chat
+  APP_GROUP_IDENTIFIER: group.de.beyerdigital.chat
+  BASE_BUNDLE_IDENTIFIER: de.beyerdigital.chat
   ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: "colors/accent-color"
-  DEVELOPMENT_TEAM: 7J4U792NQT
+  DEVELOPMENT_TEAM: 868UM58ZY2
   IS_NIGHTLY_BUILD: false
 
   # Optional configuration to load accounts from Element Classic.
