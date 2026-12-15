@@ -13,12 +13,16 @@ import Intents
 final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
     /// Set by the `AppCoordinator`, the same way the `SceneDelegate` is given its window manager.
     weak static var userSessionManager: UserSessionManagerProtocol?
+    /// Set by the `Application`, so CarPlay can start the app when the phone's window never appears.
+    weak static var appCoordinator: AppCoordinatorProtocol?
     
     private let listTemplate = CPListTemplate(title: InfoPlistReader.main.bundleDisplayName, sections: [])
     private var roomListCancellable: AnyCancellable?
     
     func templateApplicationScene(_ templateApplicationScene: CPTemplateApplicationScene, didConnect interfaceController: CPInterfaceController) {
         MXLog.info("CarPlay connected")
+        // Launched by CarPlay alone, the main window's task never starts the app (and restores the sessions).
+        Self.appCoordinator?.start()
         interfaceController.setRootTemplate(listTemplate, animated: false, completion: nil)
         // Siri needs permission to send the replies dictated after picking a room.
         INPreferences.requestSiriAuthorization { status in MXLog.info("Siri authorization status: \(status.rawValue)") }
