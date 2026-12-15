@@ -62,7 +62,11 @@ targets:
     entitlements:
       path: NSE.entitlements
       properties:
-        com.apple.developer.usernotifications.filtering: true
+        # Phase 1 (beyerdigital Chat): usernotifications.filtering entfernt - dieses Entitlement
+        # muss Apple pro Team manuell freigeben ("needs to be assigned to your team ... by Apple",
+        # Archiv-Fehler 15.12.2026), und ohne eigenes Push-Backend (Phase 2, siehe aps-environment
+        # oben in ElementX.entitlements) filtert die NSE ohnehin nichts. Nach Freigabe + Phase-2-Push
+        # wieder reinnehmen: com.apple.developer.usernotifications.filtering: true
         com.apple.security.application-groups:
         - $(APP_GROUP_IDENTIFIER)
         keychain-access-groups:
