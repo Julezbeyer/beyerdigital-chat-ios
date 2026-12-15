@@ -120,25 +120,24 @@ targets:
     entitlements:
       path: ElementX.entitlements
       properties:
-        aps-environment: development
+        # Phase 1 (beyerdigital Chat): push disabled, no aps-environment entitlement yet (needs Sygnal + APNs key, Phase 2).
         com.apple.developer.associated-domains:
-        - applinks:element.io
-        - applinks:app.element.io
-        - applinks:staging.element.io
-        - applinks:develop.element.io
-        - applinks:mobile.element.io
+        - applinks:chat.beyerdigital.de
         - applinks:matrix.to
         # - applinks:localhost?mode=developer # developer mode only works with https (but self-signed is fine).
-        - webcredentials:*.element.io
-        com.apple.developer.usernotifications.communication: true
+        - webcredentials:chat.beyerdigital.de
+        # usernotifications.communication entfernt (Archiv-Fehler 15.12.2026): "Communication
+        # Notifications" ist in der App-Store-Connect-API kein verwaltbarer capabilityType (nur
+        # ueber die Developer-Website aktivierbar, falls ueberhaupt per Self-Service moeglich) -
+        # fuer Phase 1 nicht noetig (keine Siri/Intents-Integration vorgesehen). Bei Bedarf spaeter:
+        # Capability auf developer.apple.com fuer de.beyerdigital.chat aktivieren, dann hier wieder
+        # rein: com.apple.developer.usernotifications.communication: true
         com.apple.security.app-sandbox: true
         com.apple.security.application-groups:
         - $(APP_GROUP_IDENTIFIER)
-        - $(CLASSIC_APP_GROUP_IDENTIFIER)
         com.apple.security.network.client: true
         keychain-access-groups:
         - $(KEYCHAIN_ACCESS_GROUP_IDENTIFIER)
-        - $(CLASSIC_APP_KEYCHAIN_ACCESS_GROUP_IDENTIFIER)
 
     settings:
       base:

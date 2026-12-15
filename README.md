@@ -6,6 +6,14 @@
 
 [![codecov](https://codecov.io/gh/element-hq/element-x-ios/branch/develop/graph/badge.svg?token=AVIJB2MJU2)](https://codecov.io/gh/element-hq/element-x-ios)
 
+# beyerdigital Chat (iOS)
+
+**This is a fork of [Element X iOS](https://github.com/element-hq/element-x-ios)**, rebranded and configured by [beyerdigital](https://beyerdigital.de) as a private team-chat app for our own self-hosted Matrix homeserver (`chat.beyerdigital.de`). It is NOT an official Element product. All credit for the underlying app goes to Element/New Vector Ltd - see the license section below, which is unchanged from upstream.
+
+Changes made in this fork are limited to branding/configuration (app name, bundle identifiers, app icon, accent color, default/only homeserver, disabled Element's analytics/Sentry/Rageshake endpoints) so that upstream updates can still be merged in. See `docs/FORKING.md` for the mechanism Element itself documents for this.
+
+---
+
 # Element X iOS
 
 Element X iOS is the next-generation [Matrix](https://matrix.org/) client provided by [Element](https://element.io/).
