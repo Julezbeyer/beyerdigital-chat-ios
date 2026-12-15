@@ -170,8 +170,11 @@ class JoinRoomScreenViewModel: JoinRoomScreenViewModelType, JoinRoomScreenViewMo
         // it auto-joined us after our knock was accepted
         // (https://github.com/element-hq/synapse/issues/16307), or the invite was accepted
         // on another of our devices. Advance into the room as if the join button had been
-        // tapped, matching Android's RoomFlowNode.
+        // tapped, matching Android's RoomFlowNode. The preview covers rooms that haven't
+        // synced into this process yet.
         if case .joined = room {
+            await finishJoinAction()
+        } else if roomPreview?.info.membership == .joined {
             await finishJoinAction()
         }
     }
@@ -266,6 +269,8 @@ class JoinRoomScreenViewModel: JoinRoomScreenViewModelType, JoinRoomScreenViewMo
             let membershipDetails = await roomPreview.ownMembershipDetails
             
             switch roomPreview.info.membership {
+            case .joined:
+                state.mode = .loading // Advancing into the room, see updateRoomDetails.
             case .invited:
                 state.mode = .invited(isDM: state.roomDetails?.isDirect == true && state.roomDetails?.memberCount == 1)
             case .knocked:
