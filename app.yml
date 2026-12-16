@@ -1,5 +1,5 @@
 settings:
-  APP_DISPLAY_NAME: beyerdigital Chat
+  APP_DISPLAY_NAME: BeChat
   PRODUCTION_APP_NAME: beyerdigital Chat
   APP_GROUP_IDENTIFIER: group.de.beyerdigital.chat
   BASE_BUNDLE_IDENTIFIER: de.beyerdigital.chat
